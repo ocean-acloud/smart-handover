@@ -13,6 +13,7 @@
   - Guides teammates who have never chatted with the Jira Cloud app in Teams to open **Apps → Jira Cloud → Chat**, click **Accept / Allow**, and send `hi` once, with an interactive **Re-check Jira chat** button and launcher prompt.
 - **Reliable Jira Reply Capture**
   - Records baseline message IDs (`--limit 20`) and a timestamp floor before sending, skips deleted/echo/thinking/user/SWIFT.1 notification messages, preserves Jira Cloud's raw HTML `<table>` replies, waits for two consecutive identical polls, and validates all expected Case IDs before updating the preview.
+  - Automatically compacts Jira evidence across budget tiers and splits oversized 10+ ticket batches so every `teams-cli` message stays safely under Microsoft Teams' 28,000-character limit (while also capturing generation errors cleanly in **Copy diagnostics**).
 - **Table Layout Default + Embedded Case ID Links**
   - **Table** is now the default Adaptive Card layout (`version 1.5`).
   - Every Case ID is rendered with a clickable link (`[CASE-123](https://.../browse/CASE-123)` plus `Action.OpenUrl` with `row.ticketUrl` fallback), without breaking hyphens (`-`) in ticket keys.

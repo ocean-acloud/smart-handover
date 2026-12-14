@@ -829,7 +829,7 @@ function Invoke-TeamsCliGeneration {
     [string]$PreferredChatId = '',
     [string]$Mode = 'mine',
     [string[]]$ExpectedCaseIds = @(),
-    [int]$TimeoutSeconds = 120
+    [int]$TimeoutSeconds = 180
   )
   $script:TeamsCliCancelled.Remove($RequestId)
   $status = Get-TeamsCliStatus -SavedChatId $PreferredChatId
@@ -868,6 +868,9 @@ function Invoke-TeamsCliGeneration {
         }
       }
     } catch {}
+  }
+  if ($Prompt.Length -gt 27500) {
+    throw ("Prompt length ($($Prompt.Length) characters) exceeds Microsoft Teams 28,000-character message limit.")
   }
   $sendRes = Invoke-TeamsCliCommand -CliArgs @('messages', 'send', '--chat', $chatId, '--body', '-', '--yes', '-o', 'json') -StdinText $Prompt -TimeoutMs 30000
   if ($sendRes.ExitCode -ne 0) {
