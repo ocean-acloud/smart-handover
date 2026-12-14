@@ -1,0 +1,1 @@
+import * as React from 'react'; import {cn} from '../../lib'; export function Textarea(p:React.TextareaHTMLAttributes<HTMLTextAreaElement>){return <textarea {...p} className={cn('textarea',p.className)}/>}

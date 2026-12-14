@@ -1,0 +1,2 @@
+import * as React from 'react';
+export function Dialog({open,onClose,title,children}:{open:boolean;onClose:()=>void;title:string;children:React.ReactNode}){if(!open)return null;return <div className="dialog-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section className="dialog" role="dialog" aria-modal="true" aria-label={title}><header><h2>{title}</h2><button className="icon-plain" onClick={onClose} aria-label="Close">×</button></header><div className="dialog-body">{children}</div></section></div>}

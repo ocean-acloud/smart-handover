@@ -1,0 +1,1 @@
+import * as React from 'react'; import {cn} from '../../lib'; export function Badge({tone='neutral',...p}:React.HTMLAttributes<HTMLSpanElement>&{tone?:'neutral'|'success'|'danger'}){return <span {...p} className={cn('badge',`badge-${tone}`,p.className)}/>}

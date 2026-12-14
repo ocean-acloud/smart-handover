@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Local notes, source archives, and built release artifacts
+copilot-chat-*.md
+Smart-Handover-v4.3.59-source.zip
+release/
+
+# Local runtime state & logs
+*.log
+*.bin
+*.pid
+
+# OS metadata
+.DS_Store
+Thumbs.db

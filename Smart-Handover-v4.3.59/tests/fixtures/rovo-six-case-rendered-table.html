@@ -1,0 +1,13 @@
+<!doctype html><html><body><main data-testid="rovo-workspace-shell">
+<article data-message-author-role="user" data-testid="user-turn">SMART-HANDOVER-REQUEST-six-case-fixture
+Create a handover. Jira evidence:
+[{"caseId":"MSS-2065","summary":"Adobe deployment"},{"caseId":"MSS-2003","summary":"License request"},{"caseId":"MSS-2060","summary":"Classic Outlook"},{"caseId":"MSS-2034","summary":"Phishing report"},{"caseId":"MSS-2038","summary":"Distribution list"},{"caseId":"OIT-1565","summary":"Operational request"}]
+Return only a Markdown table or JSON in this exact shape: {"rows":[{"caseId":"...","currentAction":"...","nextAction":"...","pendingOn":"..."}]}</article>
+<section data-message-author-role="assistant"><div class="formatted-answer"><table><thead><tr><th>Case ID</th><th>Current Action</th><th>Next Action</th><th>Pending On</th></tr></thead><tbody>
+<tr><td>MSS-2003</td><td>On Hold. David Liu's account does not exist and no Exchange Online licences are available. Latest update confirms internal coordination with Sales on licensing details.</td><td>Obtain Sales confirmation of licensing details and next steps.</td><td>Sales team</td></tr>
+<tr><td>MSS-2060</td><td>In Progress. Classic Outlook suggestions still fail after extensive testing, although searches return results. SharePoint permissions are settled; Nur Alina remains blocked as confirmed. Copilot licensing awaits Diana's decision.</td><td>Obtain Diana's decision on Copilot licensing after her discussion with her manager.</td><td>Diana Loke</td></tr>
+<tr><td>MSS-2034</td><td>On Hold. Email was confirmed as phishing, sender/domain blocked and indicators submitted to Microsoft. Katherine confirmed no interaction; closure confirmation was requested.</td><td>Obtain Katherine's confirmation that the ticket may be closed.</td><td>Katherine Lim</td></tr>
+<tr><td>MSS-2038</td><td>On Hold. Distribution list created with Eugene and Ferance. A test email was sent, and the latest reply clarified that a mail flow rule forwards notifications to support@acloud.asia rather than adding it as a member.</td><td>Not stated in ticket</td><td>Not stated in ticket</td></tr>
+<tr><td>MSS-2065</td><td>In Progress. Request to deploy Adobe Acrobat 2024 through Intune alongside Adobe Reader 2026 has been acknowledged; no implementation or testing results are recorded.</td><td>Not stated in ticket</td><td>Not stated in ticket</td></tr>
+<tr><td>OIT-1565</td><td>In Progress. The operational request and latest available Jira context were reviewed.</td><td>Coordinate the recorded handback and confirm the next implementation step.</td><td>Carlo Enrico Ramiro; Kim Hanley</td></tr>
+</tbody></table></div></section></main></body></html>

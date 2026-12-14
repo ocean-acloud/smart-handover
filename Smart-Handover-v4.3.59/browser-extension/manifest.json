@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Smart Handover Bridge",
+  "version": "4.3.59",
+  "author": "Ocean Nguyen <ocean.nguyen@acloud.asia>",
+  "description": "Synchronizes Jira cases and runs user-initiated generation through the Jira Cloud for Microsoft Teams app AI agent chat.",
+  "permissions": ["tabs", "windows", "storage", "alarms", "scripting"],
+  "host_permissions": [
+    "http://127.0.0.1:4317/*",
+    "https://*.atlassian.net/*",
+    "https://teams.microsoft.com/*",
+    "https://*.teams.microsoft.com/*",
+    "https://teams.cloud.microsoft/*",
+    "https://*.cloud.microsoft/*"
+  ],
+  "background": {"service_worker": "service-worker.js"},
+  "content_scripts": [
+    {
+      "matches": ["http://127.0.0.1:4317/*"],
+      "js": ["smart-handover-content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://teams.microsoft.com/*",
+        "https://*.teams.microsoft.com/*",
+        "https://teams.cloud.microsoft/*",
+        "https://*.cloud.microsoft/*"
+      ],
+      "js": ["jira-ai-response-parser.js", "jira-teams-content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {"default_title": "Smart Handover Bridge"}
+}

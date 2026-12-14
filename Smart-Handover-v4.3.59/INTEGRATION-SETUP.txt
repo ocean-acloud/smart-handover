@@ -1,0 +1,52 @@
+SMART HANDOVER 4.3.59 - INSTALL, JIRA AI IN TEAMS, AND VERIFICATION
+==================================================================
+
+APP UPGRADE
+1. Close Smart Handover.
+2. Run Smart-Handover-Windows-Run-Once-v4.3.59.cmd.
+3. Keep %LOCALAPPDATA%\SmartHandover\settings.bin and all prior app-* folders.
+4. Confirm the app opens at http://127.0.0.1:4317 and shows version 4.3.59.
+
+EXTENSION UPGRADE
+1. Open edge://extensions or chrome://extensions.
+2. Enable Developer mode.
+3. Remove the old unpacked Smart Handover extension entry.
+4. Load unpacked from:
+   %LOCALAPPDATA%\SmartHandover\app-4.3.59\browser-extension
+5. Reload Smart Handover and confirm Extension ready, version 4.3.59.
+
+JIRA CLOUD FOR MICROSOFT TEAMS AI AGENT
+1. In the same browser profile, sign in to https://teams.microsoft.com/v2/.
+2. Open the Jira app.
+3. Select its 1:1 Chat.
+4. Confirm the chat says it is the Jira Cloud for Microsoft Teams app.
+5. Confirm it is connected to acloud-asia.atlassian.net.
+6. Return to Smart Handover and use Generate with Jira AI or Generate follow-up.
+
+The extension works with Teams web, not the Teams desktop client. It opens a minimized Teams web popup for each request. It never deletes or clears the persistent Jira app chat.
+
+OFFLINE WINDOWS POWERSHELL 5.1 VERIFICATION
+Run:
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\SmartHandover\app-4.3.59\verify-teams-card.ps1"
+
+Required result:
+- Every case is PASS.
+- Every positive preview starts {"type":"message","attachments":[{.
+- No preview contains Capacity, Count, or IsFixedSize.
+- Final line: PASS - every case passed.
+
+The verifier has no network access and reads no webhook URL.
+
+POSTING VERIFICATION
+1. Open Configure.
+2. Confirm Posting self-check: OK and URL integrity: OK.
+3. Send a Stacked test message.
+4. Send a Table test message.
+5. Post a one-ticket real handover in Stacked, then Table.
+6. On failure, copy diagnostics immediately and redact tenant, user, ticket, and webhook data.
+
+SECURITY
+The prior signed webhook URL was exposed during troubleshooting. Rotate or recreate it before real posting. Never share its sig value. No Microsoft 365 administrator role is required for this local upgrade.
+
+ROLLBACK
+Close 4.3.59, start the previous app-* version, and reload its unpacked extension folder. settings.bin and older versions are preserved.

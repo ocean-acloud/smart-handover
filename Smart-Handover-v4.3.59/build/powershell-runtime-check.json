@@ -1,0 +1,6 @@
+{
+  "checkedAt": "2026-12-09T05:20:50.962849+00:00",
+  "reason": "Neither pwsh nor Windows PowerShell is installed in the build environment.",
+  "staticCheckRequired": true,
+  "status": "skipped"
+}
