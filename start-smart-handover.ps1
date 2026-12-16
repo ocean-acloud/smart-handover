@@ -108,6 +108,77 @@ function Test-TeamsCliReady([string]$ExePath) {
   return [pscustomobject]@{ Ready = $false; ConfiguredDesktop = $configuredDesktop; Reason = $reason }
 }
 
+function Clear-StaleTeamsDesktopState([string]$ExePath) {
+  $stateFile = Join-Path $env:LOCALAPPDATA 'teams-cli\desktop-connection.json'
+  $prevEap = $ErrorActionPreference
+  try {
+    $userFlags = [Environment]::GetEnvironmentVariable('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', 'User')
+    if ($userFlags -and $userFlags -match '(?<!\S)--remote-debugging-(port|address)(=|\s|$)') {
+      $ErrorActionPreference = 'Continue'
+      & $ExePath desktop clear-flags --yes 2>&1 | Out-Null
+      $ErrorActionPreference = $prevEap
+    }
+
+    if (-not (Test-Path -LiteralPath $stateFile -PathType Leaf)) { return }
+
+    $activeCli = @(Get-Process -Name 'teams', 'teams-cli' -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID })
+    if ($activeCli.Count -gt 0) { return }
+
+    $ErrorActionPreference = 'Continue'
+    $statusOut = & $ExePath desktop status -o json 2>$null | Out-String
+    $statusExit = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
+    $statusObj = $null
+    if ($statusExit -eq 0 -and $statusOut) {
+      try { $statusObj = $statusOut | ConvertFrom-Json } catch {}
+    }
+
+    if ($statusObj -and $statusObj.endpoint_available -eq $true) { return }
+    if ($statusObj -and $statusObj.management -and ($statusObj.management.needs_recovery -eq $true -or $statusObj.management.settings_pending -eq $true)) {
+      $ErrorActionPreference = 'Continue'
+      & $ExePath desktop recover --yes 2>&1 | Out-Null
+      $ErrorActionPreference = $prevEap
+    }
+
+    $stateObj = $null
+    try { $stateObj = ([IO.File]::ReadAllText($stateFile)) | ConvertFrom-Json } catch {}
+
+    $currentSessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId
+    $liveTeams = @{}
+    foreach ($p in @(Get-Process ms-teams -ErrorAction SilentlyContinue)) {
+      if ($p.SessionId -eq $currentSessionId) {
+        try {
+          $liveTeams[[string]$p.Id] = $p.StartTime.ToUniversalTime().Ticks.ToString()
+        } catch {}
+      }
+    }
+
+    $hasLiveOwner = $false
+    if ($stateObj -and $stateObj.owners) {
+      foreach ($owner in @($stateObj.owners)) {
+        $oid = [string]$owner.id
+        $ostart = [string]$owner.started
+        if ($oid -and $liveTeams.ContainsKey($oid) -and $liveTeams[$oid] -ceq $ostart) {
+          $hasLiveOwner = $true
+          break
+        }
+      }
+    }
+
+    if (-not $hasLiveOwner) {
+      $ErrorActionPreference = 'Continue'
+      & $ExePath desktop disconnect --yes 2>&1 | Out-Null
+      $ErrorActionPreference = $prevEap
+      if (Test-Path -LiteralPath $stateFile -PathType Leaf) {
+        Remove-Item -LiteralPath $stateFile -Force -ErrorAction SilentlyContinue
+        Write-Host '[INFO] Cleared stale Teams CLI desktop session record from a previous Teams restart.' -ForegroundColor Yellow
+      }
+    }
+  } finally {
+    $ErrorActionPreference = $prevEap
+  }
+}
+
 Write-Host 'Smart Handover 4.3.59 - Starting pre-flight checks...' -ForegroundColor Cyan
 
 # 1. Locate rvben/teams-cli (teams.exe)
@@ -150,6 +221,7 @@ if (-not $readyCheck.Ready) {
     $readyCheck = Test-TeamsCliReady -ExePath $teamsExe
   }
   if (-not $readyCheck.Ready) {
+    Clear-StaleTeamsDesktopState -ExePath $teamsExe
     Write-Host 'Connecting to existing Teams Desktop session (desktop connect --desktop-client native)...' -ForegroundColor Cyan
     $ErrorActionPreference = 'Continue'
     & $teamsExe desktop connect --desktop-client native
