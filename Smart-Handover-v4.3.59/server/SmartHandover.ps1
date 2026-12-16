@@ -952,7 +952,7 @@ function Invoke-TeamsCliGeneration {
       $hasHtmlTable = ($rawContent -match '(?i)<table\b') -and ($rawContent -match '(?i)</table>')
       $hasPipeTable = ($plain -match '(?m)^\s*\|.+\|\s*$')
       $hasJson = ($plain -match '[\{\[]')
-      if ($Mode -ne 'followup' -and -not ($hasHtmlTable -or $hasPipeTable -or $hasJson)) { continue }
+      if (-not ($hasHtmlTable -or $hasPipeTable -or $hasJson)) { continue }
       if (-not $hasHtmlTable -and -not $hasJson -and (($plain.Length -lt 20) -or ($plain -match '(?i)^(thinking|working|searching|one moment|just a moment|generating)'))) { continue }
       if ($normalizedExpected.Count -gt 0) {
         $allIdsFound = $true
