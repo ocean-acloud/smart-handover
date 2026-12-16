@@ -21,7 +21,7 @@ export const compactLocal=(date:string,time:string)=>{if(!date)return'—';const
 export type CalendarSelection={startDate:string;endDate:string;selecting:'start'|'end'};
 export function chooseCalendarDate(current:CalendarSelection,key:string):CalendarSelection{if(current.selecting==='start')return{startDate:key,endDate:'',selecting:'end'};const [startDate,endDate]=orderedDates(current.startDate||key,key);return{startDate,endDate,selecting:'start'}}
 
-export function hcmTodayKey(now=Date.now()){return dateKey(new Date(now+7*60*60*1000))}
+export function hcmTodayKey(now=Date.now()){return dateKey(new Date(now+8*60*60*1000))}
 
 export function DateRangeCalendar({startLocal,endLocal,fetching=false,validate,onApply}:Props){
  const today=hcmTodayKey();
@@ -47,7 +47,7 @@ export function DateRangeCalendar({startLocal,endLocal,fetching=false,validate,o
  useEffect(()=>{const target=appliedStartDate||today;setFocusedDate(target);setVisibleMonth(parseDateKey(`${target.slice(0,7)}-01`))},[appliedStartDate,today]);
  useEffect(()=>{if(!fetching&&changed&&!validationError&&draft.startLocal&&draft.endLocal)onApply(draft)},[draft.startLocal,draft.endLocal,fetching,changed,validationError,onApply]);
 
- const setDate=(key:string)=>{if(fetching||key>today)return;const wasSelecting=selecting,next=chooseCalendarDate({startDate,endDate,selecting},key);setStartDate(next.startDate);setEndDate(next.endDate);if(wasSelecting==='start')setStartTime('00:00');else setEndTime(key===today?new Date(Date.now()+7*60*60*1000).toISOString().slice(11,16):'23:59');setSelecting(next.selecting);setHoveredDate('');setFocusedDate(next.selecting==='end'?key:next.endDate)};
+ const setDate=(key:string)=>{if(fetching||key>today)return;const wasSelecting=selecting,next=chooseCalendarDate({startDate,endDate,selecting},key);setStartDate(next.startDate);setEndDate(next.endDate);if(wasSelecting==='start')setStartTime('00:00');else setEndTime(key===today?new Date(Date.now()+8*60*60*1000).toISOString().slice(11,16):'23:59');setSelecting(next.selecting);setHoveredDate('');setFocusedDate(next.selecting==='end'?key:next.endDate)};
  const moveMonth=(amount:number)=>{const next=new Date(visibleMonth);next.setUTCMonth(next.getUTCMonth()+amount);setVisibleMonth(next)};
  const focusDate=(key:string)=>{if(key>today)key=today;setFocusedDate(key);const targetMonth=key.slice(0,7);if(targetMonth!==monthKey(visibleMonth)){const next=parseDateKey(`${targetMonth}-01`);setVisibleMonth(next);requestAnimationFrame(()=>gridRef.current?.querySelector<HTMLButtonElement>(`button[data-date="${key}"]`)?.focus())}else gridRef.current?.querySelector<HTMLButtonElement>(`button[data-date="${key}"]`)?.focus()};
  const onDayKeyDown=(event:React.KeyboardEvent<HTMLButtonElement>,key:string)=>{const moves:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};if(event.key in moves){event.preventDefault();focusDate(addDays(key,moves[event.key]))}else if(event.key==='Home'||event.key==='End'){event.preventDefault();const current=parseDateKey(key),weekday=(current.getUTCDay()+6)%7;focusDate(addDays(key,event.key==='Home'?-weekday:6-weekday))}else if(event.key==='PageUp'||event.key==='PageDown'){event.preventDefault();const next=new Date(parseDateKey(key));next.setUTCMonth(next.getUTCMonth()+(event.key==='PageUp'?-1:1));const nextKey=dateKey(next);focusDate(nextKey>today?today:nextKey)}};
