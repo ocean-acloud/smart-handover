@@ -115,3 +115,46 @@
 
 /* v4.3.54 resolved extension path, posting diagnostics, and self-check */
 .extension-path-row{display:flex;align-items:center;gap:8px;min-width:0;width:100%;margin-top:6px}.extension-path-row code{display:block;flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:color-mix(in srgb,var(--bg) 94%,var(--primary) 6%);font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}.extension-path-row .button{flex:0 0 auto}.extension-path-unavailable{color:#b42318}.posting-self-check{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px}.posting-self-check.ok{border-color:#22c55e;color:#067647}.posting-self-check.error{border-color:#ef4444;color:#b42318}.posting-self-check small{overflow-wrap:anywhere}.posting-failure-details{width:100%;margin-top:6px}.posting-failure-details summary{cursor:pointer;font-weight:700}.posting-failure-details pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;padding:10px;border:1px solid currentColor;border-radius:8px;background:color-mix(in srgb,var(--bg) 94%,currentColor 6%);font-size:12px}
+
+/* Dual-view card preview and full scrollable in-app popup */
+.card-preview-subtitle{margin:0;color:var(--muted);font-size:12px}
+.card-preview-cases{display:flex;flex-wrap:wrap;gap:6px}
+.card-preview-case-chip{display:inline-flex;align-items:center;padding:3px 9px;border:1px solid var(--border);border-radius:999px;background:var(--bg);font-size:12px;font-weight:700;color:#2563eb;text-decoration:none}
+.card-preview-case-chip:hover{border-color:#2563eb;background:color-mix(in srgb,var(--bg) 90%,#2563eb 10%)}
+.dark .card-preview-case-chip{color:#93c5fd}
+.card-preview-case-chip.plain{color:inherit}
+.card-preview-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.handover-viewer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;z-index:80}
+.handover-viewer-modal{width:min(1040px,95vw);max-height:86vh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
+.handover-viewer-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);flex:0 0 auto}
+.handover-viewer-header h2{margin:0;font-size:17px;font-weight:750}
+.handover-viewer-header>div:first-child{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.handover-viewer-header>div:first-child>span{color:var(--muted);font-size:12px;font-weight:650}
+.handover-viewer-tabs{display:flex;align-items:center;gap:8px}
+.handover-viewer-tabs button[role=tab]{border:1px solid var(--border);background:transparent;color:inherit;border-radius:8px;height:34px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}
+.handover-viewer-tabs button[role=tab].active{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.handover-viewer-body{padding:18px 20px;overflow:auto;display:grid;gap:16px;flex:1 1 auto;min-height:0}
+.handover-viewer-greeting{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--bg) 96%,#2563eb 4%);font-size:13px;white-space:pre-wrap}
+.handover-viewer-table-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px}
+.handover-viewer-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.handover-viewer-table thead th{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,var(--primary) 8%);border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;font-weight:700;z-index:1}
+.handover-viewer-table th:nth-child(1),.handover-viewer-table td:nth-child(1){width:13%;text-align:center;white-space:nowrap}
+.handover-viewer-table th:nth-child(2),.handover-viewer-table td:nth-child(2){width:34%}
+.handover-viewer-table th:nth-child(3),.handover-viewer-table td:nth-child(3){width:34%}
+.handover-viewer-table th:nth-child(4),.handover-viewer-table td:nth-child(4){width:19%;text-align:left}
+.handover-viewer-table td{border-top:1px solid var(--border);padding:11px 12px;vertical-align:top;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.handover-viewer-table tbody tr:hover{background:color-mix(in srgb,var(--bg) 96%,#2563eb 4%)}
+.handover-viewer-table a{color:#2563eb;font-weight:700;text-decoration:none}
+.handover-viewer-table a:hover{text-decoration:underline}
+.dark .handover-viewer-table a{color:#93c5fd}
+.handover-viewer-list{display:grid;gap:12px}
+.handover-viewer-card{display:grid;gap:8px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--bg) 97%,var(--primary) 3%)}
+.handover-viewer-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.handover-viewer-card-head a{color:#2563eb;font-weight:750;font-size:14px;text-decoration:none}
+.handover-viewer-card-head a:hover{text-decoration:underline}
+.dark .handover-viewer-card-head a{color:#93c5fd}
+.handover-viewer-pending{font-size:12px;font-weight:650;padding:3px 9px;border:1px solid var(--border);border-radius:999px;color:var(--muted)}
+.handover-viewer-card-row{display:grid;gap:2px;font-size:13px}
+.handover-viewer-card-row strong{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.handover-viewer-card-row p{margin:0;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:780px){.handover-viewer-header{flex-direction:column;align-items:flex-start}.handover-viewer-table-wrap{border:0}.handover-viewer-table,.handover-viewer-table thead,.handover-viewer-table tbody,.handover-viewer-table tr,.handover-viewer-table th,.handover-viewer-table td{display:block;width:100%!important}.handover-viewer-table thead{display:none}.handover-viewer-table tbody{display:grid;gap:10px}.handover-viewer-table tbody tr{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--bg) 97%,var(--primary) 3%)}.handover-viewer-table td{border:0;padding:6px 0;text-align:left!important;white-space:pre-wrap!important}.handover-viewer-table td+td{border-top:1px solid var(--border)}.handover-viewer-table td::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}}

@@ -2,7 +2,7 @@
 
 Smart Handover is a local Windows application for generating and posting Jira shift handovers and colleague follow-ups directly into Microsoft Teams.
 
-It syncs Jira tickets through your already signed-in browser session, sends structured generation prompts to the **Jira Cloud for Microsoft Teams** 1:1 chat headlessly through your local **Microsoft Teams Desktop** app (powered by [`rvben/teams-cli`](https://github.com/rvben/teams-cli)), validates every returned Case ID and column, renders an editable preview, and posts Adaptive Cards to Teams through your Power Automate HTTP webhook.
+It syncs Jira tickets through your already signed-in browser session, sends structured generation prompts to the **Jira Cloud for Microsoft Teams** 1:1 chat headlessly through your local **Microsoft Teams Desktop** app (powered by [`rvben/teams-cli`](https://github.com/rvben/teams-cli)), validates every returned Case ID and column, renders an editable preview with both **Table** and **List** views, and publishes Adaptive Cards + responsive HTML reports to Microsoft Teams.
 
 ---
 
@@ -11,8 +11,9 @@ It syncs Jira tickets through your already signed-in browser session, sends stru
 - **No slow Teams web popups:** Generation runs headlessly against your existing Teams Desktop session instead of opening `teams.microsoft.com/v2/` tabs.
 - **Zero OAuth / Zero Entra ID alerts:** Locked strictly to local Teams Desktop mode (`--backend desktop --desktop-client native --desktop-account work-school --allow-send --no-login`). No Microsoft Graph API, no Azure/Entra app registration, no device-code login, and no browser cookie extraction.
 - **One-click fail-fast launcher (`Smart-Handover.cmd`):** Automatically downloads `rvben/teams-cli` (`v0.2.11`) if missing, connects Teams Desktop, syncs the runtime into `%LOCALAPPDATA%\SmartHandover\app-4.3.59`, runs PowerShell syntax & offline Adaptive Card verification, starts the localhost server, and guides first-time users through Jira chat initialization.
-- **Table layout by default with clickable Case IDs:** Posts Teams Adaptive Card `1.5` **Table** cards by default where every Case ID renders as a clean embedded link (`[CASE-123](https://.../browse/CASE-123)` + `Action.OpenUrl`). Stacked cards remain available as an option.
-- **Reliable Jira Cloud reply capture:** Captures baseline message IDs and a timestamp floor before sending, polls for updates, ignores user/echo/thinking/deleted/SWIFT.1 notification messages, preserves Jira Cloud's raw HTML `<table>` replies, waits for 2 consecutive stable polls, and verifies all expected Case IDs before updating the preview.
+- **Dual Table & List views + In-App Full Viewer:** Every handover card provides both **Table view** and **List view** (no layout selector needed in Configure), plus clickable Jira Case IDs (`[CASE-123](https://.../browse/CASE-123)`) and a scrollable in-app full viewer popup inside Smart Handover.
+- **OneDrive HTML + Teams (Recommended, Standard M365 license):** Saves a lightweight, responsive pure-CSS Table & List HTML page (`@media(max-width:780px)`, zero `<script>`) to `%OneDriveCommercial%\SmartHandover` with SGT (`Asia/Singapore`, UTC+08:00) timestamps. A 4-step Standard Power Automate flow shares the file with your organization and posts a compact Teams summary card with clickable Case IDs and a **View all tickets** button.
+- **Reliable Jira Cloud reply capture:** Captures baseline message IDs and a timestamp floor before sending, polls for updates, ignores user/echo/thinking/deleted/SWIFT.1 notification messages, preserves Jira Cloud's raw HTML `<table>` replies, waits for 2 consecutive stable polls, compacts/batches prompts safely under Teams' 28,000-character limit, and verifies all expected Case IDs before updating the preview.
 - **Local-only data & DPAPI encryption:** Runs strictly on `http://127.0.0.1:4317/`. Webhook URLs and local preferences are encrypted at rest for the current Windows user in `%LOCALAPPDATA%\SmartHandover\settings.bin`.
 
 ---
@@ -32,13 +33,15 @@ It syncs Jira tickets through your already signed-in browser session, sends stru
 |  ├─ Calls local teams.exe (rvben/teams-cli, desktop backend)      |
 |  │    └─ Sends prompt & reads reply in Jira Cloud 1:1 Teams chat  |
 |  ├─ Validates Case IDs, parses HTML/JSON rows, builds preview     |
-|  └─ Builds & validates Adaptive Card JSON (Table / Stacked)       |
+|  └─ Builds compact Adaptive Cards + responsive pure-CSS HTML     |
 +---------------------------------+---------------------------------+
-                                  | HTTPS POST (UTF-8, no BOM)
+                                  | OneDrive Sync (Standard PA) OR Webhook POST
                                   v
 +-------------------------------------------------------------------+
-| Power Automate Instant Flow (When an HTTP request is received)    |
-|  └─ Posts Adaptive Card to Microsoft Teams channel / chat         |
+| Power Automate Flow                                               |
+|  ├─ Option A (Recommended, Standard): OneDrive HTML + Share Link  |
+|  │    -> Extracts hidden card comment -> Posts card to Teams      |
+|  └─ Option B: Instant HTTP Webhook -> Posts Adaptive Card         |
 +-------------------------------------------------------------------+
 ```
 
@@ -88,11 +91,31 @@ If you have never chatted with the **Jira Cloud** bot in Teams before:
    ```
 5. Reload Smart Handover (`http://127.0.0.1:4317/`) and verify the header shows **Extension ready**.
 
-### 5. Configure the Power Automate Teams webhook
-1. Import the Power Automate flow `.zip` from the GitHub Release into Power Automate.
-2. Copy the flow's HTTP POST trigger URL.
-3. Open **Configure** in Smart Handover, paste the URL, keep **Table (default)** selected (or switch if preferred), and click **Save**.
-4. Confirm **Posting self-check: OK** and **URL integrity: OK**, then test with **Send test message**.
+### 5. Configure Teams posting (OneDrive HTML or Webhook)
+
+#### Option A: OneDrive HTML + Teams (Recommended, Standard M365 license)
+1. Open **Configure** in Smart Handover, select **OneDrive HTML + Teams (browser full view)**, and confirm your OneDrive folder (defaults to `%OneDriveCommercial%\SmartHandover`).
+2. Create a 4-step **Standard** Power Automate automated cloud flow:
+   - **Step 1 — `OneDrive for Business` → When a file is created**
+     - Folder: `/SmartHandover`
+     - Infer Content Type: `No` (either setting works; the Compose expression below handles both raw text and base64 `$content`).
+   - **Step 2 — `OneDrive for Business` → Create share link**
+     - File: `x-ms-file-id` from trigger
+     - Link type: `View`
+     - Link scope: `Organization`
+   - **Step 3 — `Data Operation` → Compose**
+     - Paste this 1-line expression to extract the hidden single-comment Adaptive Card JSON (`<!--SMART_HANDOVER_CARD_START:...:SMART_HANDOVER_CARD_END-->`) and inject the org share URL:
+       ```text
+       replace(split(split(if(contains(string(triggerBody()),'"$content"'),base64ToString(triggerBody()?['$content']),string(triggerBody())),'<!--SMART_HANDOVER_CARD_START:')[1],':SMART_HANDOVER_CARD_END-->')[0],'__ONEDRIVE_VIEW_URL__',outputs('Create_share_link')?['body/WebUrl'])
+       ```
+   - **Step 4 — `Microsoft Teams` → Post card in a chat or channel**
+     - Adaptive Card: Outputs of **Compose**.
+3. Click **Send test message** in Smart Handover to verify the HTML lands in OneDrive and posts a compact Teams card with clickable Case IDs and a **View all tickets** button.
+
+#### Option B: Power Automate HTTP Webhook (Teams-only card with inline Table/List toggle)
+1. Import the HTTP webhook Power Automate flow `.zip` from the GitHub Release into Power Automate and copy its HTTP POST trigger URL.
+2. Open **Configure** in Smart Handover, select the HTTP webhook mode, paste the URL, and click **Save**.
+3. Confirm **Posting self-check: OK** and **URL integrity: OK**, then test with **Send test message**.
 
 ---
 
@@ -101,11 +124,11 @@ If you have never chatted with the **Jira Cloud** bot in Teams before:
 1. **My handover**
    - Select your date/contribution window and click **Generate with Jira AI**.
    - Smart Handover syncs recent Jira tickets via the browser extension, prompts the Jira Cloud bot headlessly via Teams Desktop, verifies all expected Case IDs, and populates the editable handover table.
-   - Review/edit **Current Action**, **Next Action**, and **Pending On**, then click **Post to Teams**.
+   - Review/edit **Current Action**, **Next Action**, and **Pending On**, preview the full scrollable **Table view** / **List view** popup, then click **Post to Teams**.
 2. **User's tickets**
    - Browse and verify your synced Jira tickets and evidence before generation.
 3. **Colleague follow-up**
-   - Pull colleague tickets for a handoff window, generate a structured follow-up summary with Jira AI, and copy the clean summary.
+   - Pull colleague tickets for a handoff window (displayed in SGT `Asia/Singapore`), generate a structured follow-up summary with Jira AI, and copy the clean summary.
 
 ---
 
